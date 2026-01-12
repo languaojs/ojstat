@@ -1,0 +1,26 @@
+{
+    "name": "languaojs/ojstat",
+    "description": "A free, professional statistic counter for Open Journal System",
+    "type": "project",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Zainurrahman",
+            "email": "languaojs@gmail.com"
+        }
+    ],
+    "require": {
+        "php": ">=8.0",
+        "voku/simple_html_dom": "^4.8"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "app/",
+            "System\\": "system/",
+            "Config\\": "config/"
+        },
+        "files": [
+            "system/Helpers/common.php"
+        ]
+    }
+}
