@@ -255,7 +255,7 @@ class Widget_model
                 continue;
             }
 
-        
+
             /** @var \voku\helper\SimpleHtmlDom[] $gsdata1 */
             $gsdata1 = iterator_to_array($dom->find('.gsc_mp_anchor'));
 
@@ -265,12 +265,12 @@ class Widget_model
             /** @var \voku\helper\SimpleHtmlDom[] $gsdata3 */
             $gsdata3 = iterator_to_array($dom->find('span'));
 
-           
+
             if (!isset($gsdata3[34], $gsdata3[35])) {
                 continue;
             }
 
-            
+
             $h5year[]   = $year;
             $h5index[]  = (int) trim($gsdata3[34]->text());
             $h5median[] = (int) trim($gsdata3[35]->text());
@@ -309,12 +309,12 @@ class Widget_model
         $response = curl_exec($ch);
 
         if ($response === false) {
-            
+
             return null;
         }
 
         $status = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        
+
 
         if ($status !== 200) {
             return null;
@@ -326,7 +326,7 @@ class Widget_model
             return null;
         }
 
-        
+
         $years  = [];
         $values = [];
 
@@ -371,22 +371,12 @@ class Widget_model
 
     public function getIp()
     {
-        if (isset($_SERVER['HTTP_X_FORWARDED_FOR'])) {
-            $ip = $_SERVER['HTTP_X_FORWARDED_FOR'];
-        } elseif (isset($_SERVER['REMOTE_ADDR'])) {
-            $ip = $_SERVER['REMOTE_ADDR'];
+        if (!empty($_SERVER['HTTP_X_FORWARDED_FOR'])) {
+            $ip = explode(',', $_SERVER['HTTP_X_FORWARDED_FOR'])[0];
         } else {
-            $ip = "0";
+            $ip = $_SERVER['REMOTE_ADDR'] ?? '0';
         }
-        return $ip;
-    }
-
-    public function countmyEach(&$arr)
-    {
-        $key = key($arr);
-        $result = ($key == null) ? false : [$key, current($arr), 'key' => $key, 'value' => current($arr)];
-        next($arr);
-        return $result;
+        return trim($ip);
     }
 
     public function countOnlineVisitor($dbfile)
@@ -394,23 +384,24 @@ class Widget_model
         $expire = 300;
         $cur_ip = $this->getIp();
         $cur_time = time();
-        $dbarraynew = array();
 
-        $dbarray = unserialize(file_get_contents($dbfile));
+        $dbarraynew = [];
+
+        $content = file_get_contents($dbfile);
+        $dbarray = $content ? unserialize($content) : [];
 
         if (is_array($dbarray)) {
-            while (list($user_ip, $user_time) = $this->countmyEach($dbarray)) {
-                if (($user_ip != $cur_ip) && (($user_time + $expire) > $cur_time)) {
-                    $dbary_new[$user_ip] = $user_time;
+            foreach ($dbarray as $user_ip => $user_time) {
+                if ($user_ip !== $cur_ip && ($user_time + $expire) > $cur_time) {
+                    $dbarraynew[$user_ip] = $user_time;
                 }
             }
         }
 
         $dbarraynew[$cur_ip] = $cur_time;
-        $fp = fopen($dbfile, 'w');
-        fputs($fp, serialize($dbarraynew));
-        fclose($fp);
-        $out = sprintf("%03d", count($dbarraynew));
-        return $out;
+
+        file_put_contents($dbfile, serialize($dbarraynew), LOCK_EX);
+
+        return sprintf("%03d", count($dbarraynew));
     }
 }

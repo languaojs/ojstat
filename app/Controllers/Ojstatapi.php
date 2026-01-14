@@ -109,7 +109,6 @@ class Ojstatapi extends Controller
 
     public function getOnlineVisitorWidgetData($config)
     {
-
         $siteId = $config['siteid'];
 
         $check_site_db_file = $this->model('Widget_model')->checkSiteDbFile($siteId);
